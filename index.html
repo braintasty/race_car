@@ -1,0 +1,464 @@
+<style>
+.rr-root { font-family: var(--font-sans); padding: 0.5rem 0; }
+.rr-stage { background: #0F172A; border-radius: var(--border-radius-lg); padding: 14px; color: white; }
+.rr-h1 { font-size: 26px; font-weight: 500; margin: 0 0 2px; color: white; text-align: center; letter-spacing: -0.5px; }
+.rr-h1 .acc { color: #FBBF24; }
+.rr-sub { font-size: 12px; color: #94A3B8; margin: 0 0 12px; text-align: center; }
+.rr-tag { display: inline-block; background: #FBBF24; color: #78350F; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 500; }
+.rr-card { background: white; color: #1F2937; border-radius: var(--border-radius-md); padding: 14px; }
+.rr-card .desc { font-size: 13px; color: #4B5563; margin: 0 0 12px; text-align: center; }
+.rr-row { display: grid; grid-template-columns: 28px 110px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+.rr-row .av { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+.rr-row label { font-size: 13px; font-weight: 500; color: #374151; }
+.rr-row input { width: 100%; background: white; color: #1F2937; border: 1px solid #D1D5DB; border-radius: 6px; padding: 8px 10px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+.rr-row input:focus { outline: none; border-color: #FBBF24; box-shadow: 0 0 0 2px rgba(251,191,36,0.3); }
+.rr-btn { background: #FBBF24; color: #78350F; border: none; padding: 12px 28px; border-radius: var(--border-radius-md); font-size: 16px; font-weight: 500; cursor: pointer; transition: transform 0.1s; }
+.rr-btn:hover { background: #F59E0B; transform: scale(1.03); }
+.rr-btn:active { transform: scale(0.97); }
+.rr-legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; font-size: 11px; }
+.rr-leg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+.rr-sections { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 10px 0 4px; font-size: 11px; }
+.rr-sec { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 6px; font-weight: 500; }
+.rr-board { background: #1E293B; border-radius: var(--border-radius-md); padding: 10px; margin-bottom: 10px; }
+.rr-coins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.rr-pcoin { background: rgba(255,255,255,0.06); border-radius: 6px; padding: 6px 4px; text-align: center; transition: all 0.3s; border: 2px solid transparent; }
+.rr-pcoin.on { border-color: #FBBF24; background: rgba(251,191,36,0.15); transform: translateY(-2px); }
+.rr-pcoin .nm { font-size: 11px; font-weight: 500; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+.rr-pcoin .nm .cr { color: #FBBF24; }
+.rr-pcoin .ct { font-size: 18px; font-weight: 500; color: #FBBF24; line-height: 1.1; margin: 0; }
+.rr-pcoin.on .ct { animation: pop 0.4s ease; }
+@keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+.rr-lane { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rr-lname { width: 84px; font-size: 11px; font-weight: 500; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 3px; }
+.rr-lname .car-mini { width: 14px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.rr-track { position: relative; flex: 1; height: 32px; background: #334155; border-radius: 16px; padding: 3px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+.rr-tiles { display: flex; height: 100%; gap: 2px; }
+.rr-tile { flex: 1; background: rgba(255,255,255,0.05); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(255,255,255,0.4); position: relative; }
+.rr-tile.star { background: #FBBF24; color: #78350F; }
+.rr-tile.rocket { background: #EC4899; color: white; }
+.rr-tile.diamond { background: #38BDF8; color: #0C4A6E; }
+.rr-tile.zap { background: #A855F7; color: white; }
+.rr-tile.used { opacity: 0.25; }
+.rr-tile i { font-size: 14px; }
+.rr-finish { width: 28px; height: 32px; background: repeating-conic-gradient(#000 0% 25%, white 0% 50%) 50% / 8px 8px; border-radius: 0 8px 8px 0; flex-shrink: 0; border: 2px solid white; box-sizing: border-box; }
+.rr-car { position: absolute; top: 50%; transform: translate(-50%, -50%); transition: left 0.7s cubic-bezier(0.34, 1.4, 0.64, 1); z-index: 5; pointer-events: none; }
+.rr-car svg { display: block; }
+.rr-bigturn { background: white; color: #1F2937; border-radius: var(--border-radius-md); padding: 14px; }
+.rr-tmeta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+.rr-tcat { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.rr-turncount { font-size: 11px; color: #9CA3AF; }
+.rr-q-prompt { font-size: 20px; font-weight: 500; text-align: center; margin: 8px 0; color: #1F2937; line-height: 1.4; }
+.rr-q-vis { display: flex; justify-content: center; margin: 8px 0; }
+.rr-swatch { width: 200px; height: 110px; border-radius: var(--border-radius-md); }
+.rr-listen { background: #F3F4F6; color: #1F2937; border: 1px solid #D1D5DB; padding: 6px 14px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.rr-listen:hover { background: #EDE9FE; border-color: #7C3AED; color: #5B21B6; }
+.rr-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+.rr-opt { padding: 12px; background: #F9FAFB; border: 1px solid #D1D5DB; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; color: #1F2937; transition: all 0.15s; line-height: 1.3; text-align: center; font-family: inherit; }
+.rr-opt:hover:not(:disabled) { border-color: #FBBF24; background: #FEF3C7; color: #78350F; transform: translateY(-2px); }
+.rr-opt.right { background: #DCFCE7; border-color: #22C55E; color: #14532D; animation: pop 0.4s; }
+.rr-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; animation: shake 0.4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.rr-opt:disabled { cursor: default; }
+.rr-fb { font-size: 17px; font-weight: 500; text-align: center; padding: 8px; }
+.rr-fb.r { color: #15803D; }
+.rr-fb.w { color: #B91C1C; }
+.rr-bonus { display: inline-block; padding: 4px 10px; border-radius: 8px; font-weight: 500; margin: 0 3px; font-size: 14px; animation: pop 0.4s; }
+.rr-speak { background: #FEF3C7; border-radius: var(--border-radius-md); padding: 14px; }
+.rr-spp { font-size: 19px; font-weight: 500; color: #78350F; text-align: center; margin: 8px 0 12px; line-height: 1.4; }
+.rr-judge-hint { text-align: center; font-size: 12px; color: #78350F; margin: 0 0 8px; }
+.rr-judge { display: flex; gap: 10px; justify-content: center; }
+.rr-jy, .rr-jn { border: none; padding: 11px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; color: white; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+.rr-jy { background: #22C55E; }
+.rr-jn { background: #6B7280; }
+.rr-end { text-align: center; padding: 16px; position: relative; }
+.rr-finals { background: rgba(255,255,255,0.08); border-radius: var(--border-radius-md); padding: 10px; margin: 12px 0; }
+.rr-fr { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--border-radius-md); margin-bottom: 5px; background: rgba(255,255,255,0.05); }
+.rr-fr.first { background: rgba(251,191,36,0.25); }
+.rr-frk { width: 36px; font-size: 16px; font-weight: 500; color: #FBBF24; }
+.rr-frav { width: 24px; height: 16px; border-radius: 4px; flex-shrink: 0; }
+.rr-frn { flex: 1; font-size: 14px; font-weight: 500; color: white; text-align: left; }
+.rr-frs { font-size: 18px; font-weight: 500; color: #FBBF24; }
+.rr-confetti { position: absolute; width: 8px; height: 14px; opacity: 0; animation: fall 2.5s linear infinite; pointer-events: none; }
+@keyframes fall { 0%{transform:translateY(-20px) rotate(0);opacity:1} 100%{transform:translateY(360px) rotate(720deg);opacity:0} }
+.rr-stagewrap { position: relative; overflow: hidden; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Rainbow Race test prep edition: a four-car racing game show with non-repeating questions matching the Unit 3 Lesson 2 quiz sections.</h2>
+
+<div class="rr-root">
+  <div class="rr-stage rr-stagewrap" id="rr-game">
+    <span class="rr-tag">Unit 3 Lesson 2 · Test Prep</span>
+    <h1 class="rr-h1"><i class="ti ti-flag" aria-hidden="true" style="color:#22C55E;"></i> Rainbow <span class="acc">Race</span> <i class="ti ti-flag" aria-hidden="true" style="color:#EF4444;"></i></h1>
+    <p class="rr-sub">Every question matches a section from the actual quiz!</p>
+    <div class="rr-card">
+      <p class="desc">Pick your racer. Answer test-aligned questions to drive forward. Land on power-ups for bonus coins!</p>
+      <div class="rr-row"><div class="av" style="background:#EF4444;"><i class="ti ti-flame" aria-hidden="true"></i></div><label>Red Racer</label><input id="rr-p1" type="text" value="Player 1"/></div>
+      <div class="rr-row"><div class="av" style="background:#3B82F6;"><i class="ti ti-droplet" aria-hidden="true"></i></div><label>Blue Bolt</label><input id="rr-p2" type="text" value="Player 2"/></div>
+      <div class="rr-row"><div class="av" style="background:#22C55E;"><i class="ti ti-leaf" aria-hidden="true"></i></div><label>Green Flash</label><input id="rr-p3" type="text" value="Player 3"/></div>
+      <div class="rr-row"><div class="av" style="background:#F59E0B;"><i class="ti ti-bolt" aria-hidden="true"></i></div><label>Gold Streak</label><input id="rr-p4" type="text" value="Player 4"/></div>
+      <div style="text-align:center;margin-top:14px;"><button class="rr-btn" id="rr-start"><i class="ti ti-player-play" aria-hidden="true"></i> Start Engines!</button></div>
+      <div class="rr-sections">
+        <span class="rr-sec" style="background:#DBEAFE;color:#1E40AF;">A · Color</span>
+        <span class="rr-sec" style="background:#FCE7F3;color:#9D174D;">B · Listen</span>
+        <span class="rr-sec" style="background:#FEF3C7;color:#92400E;">C · Spell</span>
+        <span class="rr-sec" style="background:#DCFCE7;color:#14532D;">D · Speak</span>
+        <span class="rr-sec" style="background:#F3E8FF;color:#6B21A8;">E · Fill blanks</span>
+        <span class="rr-sec" style="background:#FEE2E2;color:#7F1D1D;">BONUS</span>
+      </div>
+      <div class="rr-legend">
+        <span class="rr-leg" style="background:#FEF3C7;color:#92400E;"><i class="ti ti-star" aria-hidden="true"></i> Star +20</span>
+        <span class="rr-leg" style="background:#FCE7F3;color:#9D174D;"><i class="ti ti-rocket" aria-hidden="true"></i> Rocket boost</span>
+        <span class="rr-leg" style="background:#DBEAFE;color:#1E40AF;"><i class="ti ti-diamond" aria-hidden="true"></i> Diamond +40</span>
+        <span class="rr-leg" style="background:#F3E8FF;color:#6B21A8;"><i class="ti ti-bolt" aria-hidden="true"></i> Zap leader</span>
+        <span class="rr-leg" style="background:#DCFCE7;color:#14532D;"><i class="ti ti-flag" aria-hidden="true"></i> Finish +100</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const PLAYERS = [
+    { hex:'#EF4444', light:'#FEE2E2', icon:'ti-flame', tag:'Red Racer' },
+    { hex:'#3B82F6', light:'#DBEAFE', icon:'ti-droplet', tag:'Blue Bolt' },
+    { hex:'#22C55E', light:'#DCFCE7', icon:'ti-leaf', tag:'Green Flash' },
+    { hex:'#F59E0B', light:'#FEF3C7', icon:'ti-bolt', tag:'Gold Streak' }
+  ];
+  const COLORS = { purple:'#7C3AED', orange:'#F97316', brown:'#78350F', pink:'#EC4899', gray:'#6B7280', gold:'#D4A017', indigo:'#4338CA', yellow:'#FACC15', white:'#FFFFFF' };
+  const SECS = {
+    A: { bg:'#DBEAFE', fg:'#1E40AF' },
+    B: { bg:'#FCE7F3', fg:'#9D174D' },
+    C: { bg:'#FEF3C7', fg:'#92400E' },
+    D: { bg:'#DCFCE7', fg:'#14532D' },
+    E: { bg:'#F3E8FF', fg:'#6B21A8' },
+    BONUS: { bg:'#FEE2E2', fg:'#7F1D1D' }
+  };
+  const SVGS = {
+    sky: '<svg viewBox="0 0 280 160" style="width:100%;max-width:240px;border-radius:8px;display:block;"><rect width="280" height="160" fill="#7DD3FC"/><ellipse cx="60" cy="55" rx="30" ry="14" fill="white" opacity="0.9"/><ellipse cx="200" cy="100" rx="40" ry="18" fill="white" opacity="0.9"/><circle cx="240" cy="40" r="20" fill="#FCD34D"/></svg>',
+    cloud: '<svg viewBox="0 0 280 160" style="width:100%;max-width:240px;border-radius:8px;display:block;"><rect width="280" height="160" fill="#7DD3FC"/><ellipse cx="140" cy="105" rx="80" ry="32" fill="white"/><ellipse cx="100" cy="80" rx="38" ry="28" fill="white"/><ellipse cx="180" cy="75" rx="44" ry="32" fill="white"/></svg>',
+    rainbow: '<svg viewBox="0 0 280 160" style="width:100%;max-width:240px;border-radius:8px;display:block;"><rect width="280" height="160" fill="#E0F2FE"/><path d="M 20 150 A 120 120 0 0 1 260 150" fill="none" stroke="#EF4444" stroke-width="10"/><path d="M 35 150 A 105 105 0 0 1 245 150" fill="none" stroke="#F97316" stroke-width="10"/><path d="M 50 150 A 90 90 0 0 1 230 150" fill="none" stroke="#FACC15" stroke-width="10"/><path d="M 65 150 A 75 75 0 0 1 215 150" fill="none" stroke="#22C55E" stroke-width="10"/><path d="M 80 150 A 60 60 0 0 1 200 150" fill="none" stroke="#3B82F6" stroke-width="10"/><path d="M 95 150 A 45 45 0 0 1 185 150" fill="none" stroke="#4338CA" stroke-width="10"/><path d="M 110 150 A 30 30 0 0 1 170 150" fill="none" stroke="#A855F7" stroke-width="10"/></svg>',
+    bird: '<svg viewBox="0 0 280 160" style="width:100%;max-width:240px;border-radius:8px;display:block;"><rect width="280" height="160" fill="#A7F3D0"/><ellipse cx="120" cy="95" rx="55" ry="35" fill="#3B82F6"/><circle cx="170" cy="75" r="25" fill="#3B82F6"/><polygon points="190,72 220,68 220,82" fill="#FBBF24"/><circle cx="178" cy="70" r="3" fill="white"/><circle cx="178" cy="70" r="1.5" fill="black"/><path d="M 90 95 Q 75 75 70 95 Q 80 110 90 95 Z" fill="#1E40AF"/><line x1="120" y1="130" x2="115" y2="148" stroke="#78350F" stroke-width="3"/><line x1="135" y1="130" x2="138" y2="148" stroke="#78350F" stroke-width="3"/></svg>',
+    birdgray: '<svg viewBox="0 0 280 160" style="width:100%;max-width:240px;border-radius:8px;display:block;"><rect width="280" height="160" fill="#7DD3FC"/><ellipse cx="120" cy="95" rx="55" ry="35" fill="#6B7280"/><circle cx="170" cy="75" r="25" fill="#6B7280"/><polygon points="190,72 220,68 220,82" fill="#FBBF24"/><circle cx="178" cy="70" r="3" fill="white"/><circle cx="178" cy="70" r="1.5" fill="black"/><path d="M 90 95 Q 75 75 70 95 Q 80 110 90 95 Z" fill="#374151"/><path d="M 135 65 L 95 50 L 88 60 L 130 75 Z" fill="#9CA3AF"/></svg>'
+  };
+  function carSvg(hex){ return `<svg viewBox="0 0 44 24" width="34" height="20"><rect x="2" y="8" width="40" height="11" rx="3" fill="${hex}"/><rect x="11" y="3" width="22" height="9" rx="2" fill="${hex}" opacity="0.85"/><rect x="14" y="5" width="16" height="5" rx="1" fill="rgba(255,255,255,0.5)"/><circle cx="11" cy="20" r="3.5" fill="#1F2937"/><circle cx="33" cy="20" r="3.5" fill="#1F2937"/><circle cx="11" cy="20" r="1.5" fill="#9CA3AF"/><circle cx="33" cy="20" r="1.5" fill="#9CA3AF"/><rect x="38" y="10" width="3" height="3" fill="#FBBF24"/></svg>`; }
+
+  const QPOOL = [
+    { sec:'A', cat:'A · Color ID', vis:['c','purple'], q:'What color is this?', opts:['purple','pink','brown','orange'], a:'purple' },
+    { sec:'A', cat:'A · Color ID', vis:['c','pink'], q:'What color is this?', opts:['pink','purple','brown','orange'], a:'pink' },
+    { sec:'A', cat:'A · Color ID', vis:['c','brown'], q:'What color is this?', opts:['brown','orange','gray','pink'], a:'brown' },
+    { sec:'A', cat:'A · Color ID', vis:['c','orange'], q:'What color is this?', opts:['orange','gold','pink','brown'], a:'orange' },
+    { sec:'A', cat:'A · Color ID', vis:['c','gray'], q:'What color is this?', opts:['gray','brown','gold','pink'], a:'gray' },
+    { sec:'A', cat:'A · Color ID', vis:['c','gold'], q:'What color is this?', opts:['gold','orange','yellow','brown'], a:'gold' },
+    { sec:'B', cat:'B · Listen', vis:['c','brown'], q:'I LIKE this color! Pick the right sentence:', opts:['I like brown.', "I don't like brown.", 'It is white.', "It's pink."], a:'I like brown.' },
+    { sec:'B', cat:'B · Listen', vis:['c','brown'], q:"I DON'T like this color! Pick the right sentence:", opts:['I like brown.', "I don't like brown.", 'It is white.', "It's pink."], a:"I don't like brown." },
+    { sec:'B', cat:'B · Listen', vis:['c','yellow'], q:"What color is it? Pick the right sentence:", opts:["It's yellow.", "It's white.", "It's not white.", "It's brown."], a:"It's yellow." },
+    { sec:'B', cat:'B · Listen', vis:['c','gold'], q:"It's NOT white. Pick the right sentence:", opts:["It's not white.", "It's white.", "I like white.", "It is white."], a:"It's not white." },
+    { sec:'B', cat:'B · Listen', vis:['c','purple'], q:'I LIKE this color! Pick the right sentence:', opts:['I like purple.', "I don't like purple.", "It's pink.", "It is gray."], a:'I like purple.' },
+    { sec:'C', cat:'C · Spell', vis:['c','gray'], q:'How do you spell this color?', opts:['gray','grae','grayy','grai'], a:'gray' },
+    { sec:'C', cat:'C · Spell', vis:['c','purple'], q:'How do you spell this color?', opts:['purpel','purple','perple','pruple'], a:'purple' },
+    { sec:'C', cat:'C · Spell', vis:['c','gold'], q:'How do you spell this color?', opts:['gould','goled','gold','golde'], a:'gold' },
+    { sec:'C', cat:'C · Spell', vis:['c','pink'], q:'How do you spell this color?', opts:['pink','penk','pinc','peenk'], a:'pink' },
+    { sec:'C', cat:'C · Spell', vis:['c','brown'], q:'How do you spell this color?', opts:['broun','brown','browne','brawn'], a:'brown' },
+    { sec:'C', cat:'C · Spell', vis:['c','orange'], q:'How do you spell this color?', opts:['ornge','orenge','orange','oragne'], a:'orange' },
+    { sec:'E', cat:'E · Fill blank', vis:null, q:'____ color is it?', opts:['What','Where','When','Who'], a:'What' },
+    { sec:'E', cat:'E · Fill blank', vis:['c','indigo'], q:'"What color is it?" → "____ indigo."', opts:["It's","I'm","He's","They're"], a:"It's" },
+    { sec:'E', cat:'E · Fill blank', vis:['s','bird'], q:'"Look at the sky. What\'s that?" → "It\'s a ____."', opts:['bird','cloud','rainbow','sky'], a:'bird' },
+    { sec:'E', cat:'E · Fill blank', vis:['s','cloud'], q:'"What\'s in the sky?" → "It\'s a ____."', opts:['cloud','rainbow','bird','sky'], a:'cloud' },
+    { sec:'E', cat:'E · Fill blank', vis:['s','rainbow'], q:'"Look! What\'s that?" → "It\'s a ____."', opts:['rainbow','cloud','bird','sky'], a:'rainbow' },
+    { sec:'E', cat:'E · Fill blank', vis:['s','birdgray'], q:'"What color is the bird?" → "It\'s ____."', opts:['gray','blue','pink','gold'], a:'gray' },
+    { sec:'BONUS', cat:'BONUS', vis:['s','cloud'], q:'Pick the BEST description for this picture:', opts:["It's a cloud. It's white.","It's a bird. It's gray.","It's a rainbow.","It's the gray sky."], a:"It's a cloud. It's white." },
+    { sec:'BONUS', cat:'BONUS', vis:['s','birdgray'], q:'Pick the BEST description for this picture:', opts:["It's a bird. It's gray.","It's a cloud. It's white.","It's a rainbow.","It's the orange sky."], a:"It's a bird. It's gray." },
+    { sec:'D', type:'speak', cat:'D · Speak', q:'Say: "I like ___."  (use any color)' },
+    { sec:'D', type:'speak', cat:'D · Speak', q:'Say: "I don\'t like ___."  (use any color)' },
+    { sec:'D', type:'speak', cat:'D · Speak', q:'Say: "It\'s a bird. It\'s gray."' },
+    { sec:'D', type:'speak', cat:'D · Speak', q:'Say: "Look at the sky."' }
+  ];
+
+  const TRACK = 10;
+  const MAX_TURNS = 24;
+  const TILE_TYPES = ['star','rocket','diamond','zap'];
+
+  let st = { phase:'welcome', players:[], lanes:[], cur:0, turn:0, q:null, qQueue:[], fb:null, eventLog:'' };
+
+  let actx;
+  function getCtx(){ if(!actx) try{actx = new (window.AudioContext||window.webkitAudioContext)();}catch(e){} return actx; }
+  function tone(f,d,t='sine',v=0.12){ const c=getCtx(); if(!c) return; const o=c.createOscillator(); const g=c.createGain(); o.connect(g); g.connect(c.destination); o.type=t; o.frequency.value=f; g.gain.setValueAtTime(v,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d); o.start(); o.stop(c.currentTime+d); }
+  function sndRight(){ tone(523,0.08); setTimeout(()=>tone(659,0.08),70); setTimeout(()=>tone(784,0.16),140); }
+  function sndWrong(){ tone(220,0.18,'sawtooth',0.1); setTimeout(()=>tone(180,0.25,'sawtooth',0.1),130); }
+  function sndCoin(){ tone(880,0.06,'triangle',0.1); setTimeout(()=>tone(1320,0.1,'triangle',0.1),50); }
+  function sndRocket(){ for(let i=0;i<6;i++) setTimeout(()=>tone(400+i*150,0.06,'sawtooth',0.08),i*30); }
+  function sndZap(){ tone(1500,0.05,'square',0.1); setTimeout(()=>tone(800,0.06,'square',0.1),40); setTimeout(()=>tone(300,0.1,'square',0.1),80); }
+  function sndFinish(){ [659,784,988,1175,1319].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.13),i*100)); }
+  function sndWin(){ [523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.15),i*120)); }
+  function sndEngine(){ tone(120,0.3,'sawtooth',0.1); setTimeout(()=>tone(180,0.3,'sawtooth',0.1),100); }
+
+  function speak(t){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const clean = String(t).replace(/____/g,'blank').replace(/→/g,'.'); const u=new SpeechSynthesisUtterance(clean); u.lang='en-US'; u.rate=0.85; speechSynthesis.speak(u); }
+  function shuffle(a){ const r=[...a]; for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function root(){ return $('rr-game'); }
+
+  function genLane(){
+    const positions = shuffle([2,3,4,5,6,7,8,9]).slice(0,4);
+    const types = shuffle([...TILE_TYPES]);
+    const lane = Array(TRACK+1).fill(null);
+    positions.forEach((pos,i)=>{ lane[pos] = { type: types[i], used: false }; });
+    return lane;
+  }
+
+  function start(){
+    const names = [1,2,3,4].map(i=>$('rr-p'+i).value || ('Player '+i));
+    st.players = names.map((n,i)=>({ name:n, coins:0, pos:0, finished:false, ...PLAYERS[i] }));
+    st.lanes = [genLane(), genLane(), genLane(), genLane()];
+    st.qQueue = shuffle([...QPOOL]);
+    st.cur = 0; st.turn = 0; st.fb = null; st.phase = 'play'; st.eventLog = '';
+    st.q = pickQ();
+    sndEngine();
+    render();
+    setTimeout(()=>speak(st.q.q), 500);
+  }
+
+  function pickQ(){
+    if (!st.qQueue || st.qQueue.length === 0) st.qQueue = shuffle([...QPOOL]);
+    return st.qQueue.shift();
+  }
+
+  function answer(opt){ if (st.fb) return; handleResult(opt === st.q.a, opt); }
+  function judge(right){ if (st.fb) return; handleResult(right, null); }
+
+  function handleResult(right, opt){
+    const me = st.players[st.cur];
+    let log = '';
+    if (right) {
+      sndRight();
+      me.pos += 1;
+      log = '+1 space';
+      if (me.pos >= TRACK && !me.finished) {
+        me.pos = TRACK;
+        me.finished = true;
+        me.coins += 100;
+        log += ' · <span class="rr-bonus" style="background:#DCFCE7;color:#14532D;">FINISH +100</span>';
+        setTimeout(sndFinish, 600);
+      } else if (me.pos < TRACK) {
+        const tile = st.lanes[st.cur][me.pos];
+        if (tile && !tile.used) {
+          tile.used = true;
+          if (tile.type === 'star') {
+            me.coins += 20;
+            log += ' · <span class="rr-bonus" style="background:#FEF3C7;color:#92400E;"><i class="ti ti-star" aria-hidden="true"></i> +20</span>';
+            setTimeout(sndCoin, 700);
+          } else if (tile.type === 'diamond') {
+            me.coins += 40;
+            log += ' · <span class="rr-bonus" style="background:#DBEAFE;color:#1E40AF;"><i class="ti ti-diamond" aria-hidden="true"></i> +40</span>';
+            setTimeout(sndCoin, 700);
+          } else if (tile.type === 'rocket') {
+            log += ' · <span class="rr-bonus" style="background:#FCE7F3;color:#9D174D;"><i class="ti ti-rocket" aria-hidden="true"></i> +2!</span>';
+            setTimeout(sndRocket, 700);
+            setTimeout(()=>{
+              me.pos = Math.min(TRACK, me.pos + 2);
+              if (me.pos >= TRACK && !me.finished) {
+                me.finished = true;
+                me.coins += 100;
+                sndFinish();
+              }
+              const board = $('rr-board-id'); if (board) board.innerHTML = boardHtml();
+            }, 1100);
+          } else if (tile.type === 'zap') {
+            const others = st.players.map((p,i)=>({p,i})).filter(x => x.i !== st.cur && !x.p.finished);
+            if (others.length) {
+              const target = others.reduce((a,b)=> b.p.pos > a.p.pos ? b : a);
+              if (target.p.pos > 0) target.p.pos -= 1;
+              log += ' · <span class="rr-bonus" style="background:#F3E8FF;color:#6B21A8;"><i class="ti ti-bolt" aria-hidden="true"></i> Zap '+esc(target.p.name)+'!</span>';
+              setTimeout(sndZap, 700);
+            }
+          }
+        }
+      }
+      me.coins += 10;
+    } else {
+      sndWrong();
+    }
+    st.fb = { right, opt };
+    st.eventLog = right ? log : '';
+    render();
+    setTimeout(advance, right ? 2400 : 1500);
+  }
+
+  function advance(){
+    st.turn++;
+    st.cur = (st.cur + 1) % 4;
+    st.fb = null;
+    st.eventLog = '';
+    const allDone = st.players.every(p => p.finished);
+    if (st.turn >= MAX_TURNS || allDone) {
+      st.phase = 'end';
+      sndWin();
+    } else {
+      st.q = pickQ();
+      setTimeout(()=>speak(st.q.q), 400);
+    }
+    render();
+  }
+
+  function restart(){
+    st = { phase:'welcome', players:[], lanes:[], cur:0, turn:0, q:null, qQueue:[], fb:null, eventLog:'' };
+    renderWelcome();
+  }
+
+  function renderWelcome(){
+    root().innerHTML = `
+      <span class="rr-tag">Unit 3 Lesson 2 · Test Prep</span>
+      <h1 class="rr-h1"><i class="ti ti-flag" aria-hidden="true" style="color:#22C55E;"></i> Rainbow <span class="acc">Race</span> <i class="ti ti-flag" aria-hidden="true" style="color:#EF4444;"></i></h1>
+      <p class="rr-sub">Every question matches a section from the actual quiz!</p>
+      <div class="rr-card">
+        <p class="desc">Pick your racer. Answer test-aligned questions to drive forward. Land on power-ups for bonus coins!</p>
+        ${PLAYERS.map((p,i)=>`<div class="rr-row"><div class="av" style="background:${p.hex};"><i class="ti ${p.icon}" aria-hidden="true"></i></div><label>${p.tag}</label><input id="rr-p${i+1}" type="text" value="Player ${i+1}"/></div>`).join('')}
+        <div style="text-align:center;margin-top:14px;"><button class="rr-btn" id="rr-start"><i class="ti ti-player-play" aria-hidden="true"></i> Start Engines!</button></div>
+        <div class="rr-sections">
+          <span class="rr-sec" style="background:#DBEAFE;color:#1E40AF;">A · Color</span>
+          <span class="rr-sec" style="background:#FCE7F3;color:#9D174D;">B · Listen</span>
+          <span class="rr-sec" style="background:#FEF3C7;color:#92400E;">C · Spell</span>
+          <span class="rr-sec" style="background:#DCFCE7;color:#14532D;">D · Speak</span>
+          <span class="rr-sec" style="background:#F3E8FF;color:#6B21A8;">E · Fill blanks</span>
+          <span class="rr-sec" style="background:#FEE2E2;color:#7F1D1D;">BONUS</span>
+        </div>
+        <div class="rr-legend">
+          <span class="rr-leg" style="background:#FEF3C7;color:#92400E;"><i class="ti ti-star" aria-hidden="true"></i> Star +20</span>
+          <span class="rr-leg" style="background:#FCE7F3;color:#9D174D;"><i class="ti ti-rocket" aria-hidden="true"></i> Rocket boost</span>
+          <span class="rr-leg" style="background:#DBEAFE;color:#1E40AF;"><i class="ti ti-diamond" aria-hidden="true"></i> Diamond +40</span>
+          <span class="rr-leg" style="background:#F3E8FF;color:#6B21A8;"><i class="ti ti-bolt" aria-hidden="true"></i> Zap leader</span>
+          <span class="rr-leg" style="background:#DCFCE7;color:#14532D;"><i class="ti ti-flag" aria-hidden="true"></i> Finish +100</span>
+        </div>
+      </div>`;
+    $('rr-start').onclick = start;
+  }
+
+  function boardHtml(){
+    const coins = st.players.map((p,i)=>`
+      <div class="rr-pcoin ${i===st.cur?'on':''}">
+        <p class="nm">${p.finished?'<span class="cr"><i class="ti ti-flag" aria-hidden="true"></i></span> ':''}${esc(p.name)}</p>
+        <p class="ct">${p.coins}</p>
+      </div>`).join('');
+
+    const lanes = st.players.map((p,pi)=>{
+      const tilesHtml = Array.from({length:TRACK}, (_,i)=>{
+        const tile = st.lanes[pi][i+1];
+        if (!tile) return '<div class="rr-tile"></div>';
+        const used = tile.used ? 'used' : '';
+        const ic = tile.type==='star'?'ti-star':tile.type==='rocket'?'ti-rocket':tile.type==='diamond'?'ti-diamond':'ti-bolt';
+        return `<div class="rr-tile ${tile.type} ${used}"><i class="ti ${ic}" aria-hidden="true"></i></div>`;
+      }).join('');
+      const carLeft = p.pos === 0 ? 0 : (p.pos - 0.5) * 10;
+      return `
+        <div class="rr-lane">
+          <div class="rr-lname"><span class="car-mini" style="background:${p.hex};"></span>${esc(p.name)}</div>
+          <div class="rr-track">
+            <div class="rr-tiles">${tilesHtml}</div>
+            <div class="rr-car" style="left:${p.pos===0?'4px':(carLeft+'%')};${p.pos===0?'transform:translate(0,-50%);':''}">${carSvg(p.hex)}</div>
+          </div>
+          <div class="rr-finish"></div>
+        </div>`;
+    }).join('');
+
+    return `<div class="rr-coins">${coins}</div>${lanes}`;
+  }
+
+  function visualHtml(v){
+    if (!v) return '';
+    if (v[0]==='c') {
+      const isWhite = v[1]==='white';
+      return `<div class="rr-swatch" style="background:${COLORS[v[1]]};${isWhite?'border:2px solid #D1D5DB;':''}"></div>`;
+    }
+    return SVGS[v[1]];
+  }
+
+  function render(){
+    if (st.phase === 'welcome') return renderWelcome();
+    if (st.phase === 'end') return renderEnd();
+
+    const me = st.players[st.cur];
+    const q = st.q;
+    const sec = SECS[q.sec] || SECS.A;
+    let qHtml = '';
+    if (q.type === 'speak') {
+      qHtml = `
+        <div class="rr-speak">
+          <div class="rr-tmeta">
+            <span class="rr-tcat" style="background:${me.light};color:${me.hex};"><i class="ti ${me.icon}" aria-hidden="true"></i> ${esc(me.name)}</span>
+            <span class="rr-tcat" style="background:${sec.bg};color:${sec.fg};"><i class="ti ti-microphone" aria-hidden="true"></i> ${q.cat}</span>
+            <span class="rr-turncount">Turn ${st.turn+1}/${MAX_TURNS}</span>
+          </div>
+          <p class="rr-spp">${esc(q.q)}</p>
+          <div style="text-align:center;margin-bottom:8px;"><button class="rr-listen" id="rr-listen"><i class="ti ti-volume" aria-hidden="true"></i> Listen</button></div>
+          ${st.fb ? `<div class="rr-fb ${st.fb.right?'r':'w'}">${st.fb.right?'<i class="ti ti-confetti" aria-hidden="true"></i> Vroom! '+st.eventLog:'<i class="ti ti-x" aria-hidden="true"></i> No move this turn'}</div>` : `
+          <p class="rr-judge-hint">Teacher: did the student say it correctly?</p>
+          <div class="rr-judge"><button class="rr-jy" id="rr-jy"><i class="ti ti-check" aria-hidden="true"></i> Yes!</button><button class="rr-jn" id="rr-jn"><i class="ti ti-x" aria-hidden="true"></i> Not quite</button></div>`}
+        </div>`;
+    } else {
+      qHtml = `
+        <div class="rr-bigturn">
+          <div class="rr-tmeta">
+            <span class="rr-tcat" style="background:${me.light};color:${me.hex};"><i class="ti ${me.icon}" aria-hidden="true"></i> ${esc(me.name)}'s turn</span>
+            <span class="rr-tcat" style="background:${sec.bg};color:${sec.fg};">${q.cat}</span>
+            <span class="rr-turncount">Turn ${st.turn+1}/${MAX_TURNS}</span>
+          </div>
+          ${q.vis ? `<div class="rr-q-vis">${visualHtml(q.vis)}</div>` : ''}
+          <p class="rr-q-prompt">${esc(q.q)}</p>
+          <div style="text-align:center;margin-bottom:8px;"><button class="rr-listen" id="rr-listen"><i class="ti ti-volume" aria-hidden="true"></i> Listen</button></div>
+          <div class="rr-opts">${q.opts.map(o=>{
+            let cls='rr-opt';
+            if (st.fb) {
+              if (o===q.a) cls+=' right';
+              else if (o===st.fb.opt && !st.fb.right) cls+=' wrong';
+            }
+            return `<button class="${cls}" data-o="${esc(o)}" ${st.fb?'disabled':''}>${esc(o)}</button>`;
+          }).join('')}</div>
+          ${st.fb ? `<div class="rr-fb ${st.fb.right?'r':'w'}">${st.fb.right?'<i class="ti ti-confetti" aria-hidden="true"></i> Vroom! '+st.eventLog:'<i class="ti ti-x" aria-hidden="true"></i> The answer is '+esc(q.a)}</div>` : ''}
+        </div>`;
+    }
+
+    root().innerHTML = `
+      <span class="rr-tag">Unit 3 Lesson 2 — Rainbow Race · Test Prep</span>
+      <div class="rr-board" id="rr-board-id">${boardHtml()}</div>
+      ${qHtml}`;
+
+    document.querySelectorAll('.rr-opt[data-o]').forEach(el=>{ el.onclick = ()=>answer(el.getAttribute('data-o')); });
+    if ($('rr-listen')) $('rr-listen').onclick = ()=>{ if (st.q) speak(st.q.q); };
+    if ($('rr-jy')) $('rr-jy').onclick = ()=>judge(true);
+    if ($('rr-jn')) $('rr-jn').onclick = ()=>judge(false);
+  }
+
+  function renderEnd(){
+    const sorted = [...st.players].sort((a,b)=>b.coins-a.coins);
+    const w = sorted[0];
+    const tied = sorted.filter(p=>p.coins===w.coins).length > 1;
+    const ranks = ['1st','2nd','3rd','4th'];
+    const rows = sorted.map((p,i)=>`
+      <div class="rr-fr ${i===0?'first':''}">
+        <div class="rr-frk">${ranks[i]}</div>
+        <div class="rr-frav" style="background:${p.hex};"></div>
+        <div class="rr-frn">${esc(p.name)}${p.finished?' <i class="ti ti-flag" aria-hidden="true" style="color:#22C55E;"></i>':''}</div>
+        <div class="rr-frs">${p.coins}</div>
+      </div>`).join('');
+
+    let confetti = '';
+    for (let i = 0; i < 30; i++) {
+      const colors = ['#FBBF24','#EF4444','#3B82F6','#22C55E','#A855F7','#EC4899'];
+      confetti += `<div class="rr-confetti" style="left:${Math.random()*100}%;background:${colors[i%colors.length]};animation-delay:${(Math.random()*2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.5).toFixed(2)}s;"></div>`;
+    }
+
+    root().innerHTML = `
+      ${confetti}
+      <div class="rr-end">
+        <i class="ti ti-trophy" aria-hidden="true" style="font-size:60px;color:#FBBF24;"></i>
+        <h1 class="rr-h1" style="margin-top:10px;">Race Over!</h1>
+        <p style="font-size:24px;font-weight:500;color:#FBBF24;margin:10px 0;"><i class="ti ti-crown" aria-hidden="true"></i> ${tied ? 'Tie!' : esc(w.name) + ' wins ' + w.coins + ' coins!'}</p>
+        <div class="rr-finals">${rows}</div>
+        <button class="rr-btn" id="rr-again"><i class="ti ti-refresh" aria-hidden="true"></i> Race Again</button>
+      </div>`;
+    $('rr-again').onclick = restart;
+  }
+
+  $('rr-start').onclick = start;
+})();
+</script>
